@@ -2,7 +2,6 @@
   $jobs = $experiences;
   $currentJob = $jobs->firstWhere('is_current', true);
   $pastJobs = $jobs->reject(fn ($job) => $job->is_current)->values();
-  $period = fn ($job) => str_replace('Present', __('Present'), $job->period);
 
   // Monogram accents for previous roles (full class names so Tailwind can detect them).
   $accents = [
@@ -17,14 +16,6 @@
     ->take(2)
     ->implode('');
 
-  $duration = function (string $period) {
-    if (! preg_match('/^(\d{4})\s*-\s*(\d{4})$/', $period, $m)) {
-      return null;
-    }
-    $years = (int) $m[2] - (int) $m[1];
-
-    return trans_choice(':count yr|:count yrs', $years);
-  };
 @endphp
 
 <section
@@ -48,7 +39,7 @@
         <dl class="grid grid-cols-2 gap-3 max-w-sm">
           <div class="rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] p-4">
             <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">{{ __('Experience') }}</dt>
-            <dd class="mt-1 text-2xl font-extrabold text-gray-900 dark:text-white">{{ __('8+ yrs') }}</dd>
+            <dd class="mt-1 text-2xl font-extrabold text-gray-900 dark:text-white">{{ __('9+ yrs') }}</dd>
           </div>
           <div class="rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] p-4">
             <dt class="text-xs font-medium uppercase tracking-wider text-gray-500">{{ __('Companies') }}</dt>
@@ -86,7 +77,7 @@
                     {{ __('Now') }}
                   </span>
                   <span class="rounded-full border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 px-3 py-1 font-mono text-xs text-gray-600 dark:text-gray-400">
-                    {{ $period($currentJob) }}
+                    {{ $currentJob->displayPeriod() }}
                   </span>
                 </div>
 
@@ -188,8 +179,8 @@
                         </a>
                       </div>
                       <span class="rounded-full border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 px-3 py-1 font-mono text-xs text-gray-600 dark:text-gray-400">
-                        {{ $period($job) }}
-                        @if ($length = $duration($job->period))
+                        {{ $job->displayPeriod() }}
+                        @if ($length = $job->duration())
                           <span class="text-gray-400 dark:text-gray-600">· {{ $length }}</span>
                         @endif
                       </span>

@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\CvController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsletterController;
@@ -41,6 +42,7 @@ foreach (Locale::PREFIXES as $locale => $prefix) {
             Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
             Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
             Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
+            Route::get('/cv', CvController::class)->name('cv');
             Route::get('/search.json', SearchController::class)->name('search');
             Route::get('/newsletter/confirmed', [NewsletterController::class, 'confirmed'])->name('newsletter.confirmed');
             Route::get('/newsletter/unsubscribed', [NewsletterController::class, 'unsubscribed'])->name('newsletter.unsubscribed');

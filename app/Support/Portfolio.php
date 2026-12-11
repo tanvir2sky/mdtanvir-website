@@ -46,7 +46,7 @@ class Portfolio
                 'email' => config('portfolio.email'),
                 'linkedin' => config('portfolio.linkedin'),
                 'github' => config('portfolio.github'),
-                'summary' => __('Software Engineer with 8+ years building scalable web apps with Laravel, PHP and Shopify, now shipping LLM-powered features in production.'),
+                'summary' => __('Software Engineer with 9+ years building scalable web apps with Laravel, PHP and Shopify, now shipping LLM-powered features in production.'),
                 'skills' => self::skillGroups()
                     ->mapWithKeys(fn (SkillGroup $group) => [$group->t('name') => $group->t('items') ?? []])
                     ->all(),
@@ -54,7 +54,7 @@ class Portfolio
                     ->map(fn (Experience $job) => [
                         'role' => $job->t('role'),
                         'company' => $job->company,
-                        'period' => $job->is_current ? __('Present') : $job->period,
+                        'period' => $job->displayPeriod(),
                     ])
                     ->all(),
                 'projects' => self::projects()

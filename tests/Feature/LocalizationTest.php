@@ -38,7 +38,7 @@ class LocalizationTest extends TestCase
             ->assertSee('Beruflicher Werdegang')
             ->assertSee('Softwareentwickler')
             ->assertSee('KI & LLM')
-            ->assertSee('Entwicklung und Wartung skalierbarer Webanwendungen')
+            ->assertSee('Entwicklung von Laravel-Anwendungen, die die Shopify-Integration vereinfachen')
             ->assertSee('content="de_DE"', false)
             ->assertSee('"locale":"de"', false)
             ->assertDontSee('Technical strengths');
