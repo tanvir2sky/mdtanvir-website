@@ -33,7 +33,11 @@ return [
         ],
     ],
 
-    // Place your CV at public/cv/MD-Tanvir-Hossain-CV.pdf to enable the download button.
-    'cv_path' => 'cv/MD-Tanvir-Hossain-CV.pdf',
+    // PDF of the online CV, served from public/; the download buttons show only when it exists.
+    // Not under public/cv/: a real "cv" folder would hide the /cv page.
+    // After changing the CV, rebuild it from the running site (Chrome headless), e.g.:
+    //   chrome --headless=new --no-pdf-header-footer --print-to-pdf=public/downloads/MD-Tanvir-Hossain-CV.pdf http://127.0.0.1:8000/cv
+    // public/robots.txt keeps /downloads/ out of search engines.
+    'cv_path' => 'downloads/MD-Tanvir-Hossain-CV.pdf',
 
 ];

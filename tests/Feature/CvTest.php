@@ -59,6 +59,24 @@ class CvTest extends TestCase
             ->assertDontSee('/cv<', false);
     }
 
+    public function test_pdf_download_is_linked_from_home_cv_page_and_palette(): void
+    {
+        $this->assertFileExists(public_path(config('portfolio.cv_path')), 'The CV PDF is committed.');
+        $this->assertStringNotContainsString('cv/', dirname(config('portfolio.cv_path')).'/', 'A public "cv" folder would hide the /cv page.');
+
+        $pdf = asset(config('portfolio.cv_path'));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Download CV')
+            ->assertSee($pdf, false);
+
+        $this->get(route('cv'))
+            ->assertOk()
+            ->assertSee('Download PDF')
+            ->assertSee($pdf, false);
+    }
+
     public function test_migration_brings_old_experience_rows_in_line_with_linkedin(): void
     {
         $old = Experience::query()->create([
