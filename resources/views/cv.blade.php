@@ -8,6 +8,10 @@
 @php
   $headline = config('portfolio.headline') ? __(config('portfolio.headline')) : null;
   $otherLocale = app()->getLocale() === 'de' ? 'en' : 'de';
+  // Always the public address, so a PDF made on any machine points to the live site.
+  $publicCvUrl = config('portfolio.website')
+    ? rtrim(config('portfolio.website'), '/').lroute('cv', [], null, false)
+    : lroute('cv');
   $bareUrl = fn (?string $url) => $url ? preg_replace('#^https?://(www\.)?#', '', rtrim($url, '/')) : null;
 
   $contacts = array_values(array_filter([
@@ -66,7 +70,7 @@
     <main id="main-content" class="mx-auto max-w-208 rounded-2xl bg-white p-6 shadow-xl shadow-gray-300/40 ring-1 ring-gray-200 sm:p-10 print:max-w-none print:rounded-none print:p-0 print:shadow-none print:ring-0 print:text-[10.5pt]">
       {{-- Header --}}
       <header class="flex flex-col gap-5 border-b border-gray-200 pb-6 sm:flex-row sm:items-center print:flex-row print:items-center">
-        <img src="{{ asset('img/profile.jpg') }}" alt="MD Tanvir Hossain" class="h-24 w-24 shrink-0 rounded-2xl object-cover ring-1 ring-gray-200 print:h-20 print:w-20" />
+        <img src="{{ asset('img/profile-cv.jpg') }}" alt="MD Tanvir Hossain" width="96" height="96" class="h-24 w-24 shrink-0 rounded-2xl object-cover ring-1 ring-gray-200 print:h-20 print:w-20" />
         <div class="min-w-0">
           <h1 class="text-3xl font-black tracking-tight text-gray-900 sm:text-4xl print:text-[22pt]">{{ config('portfolio.name') }}</h1>
           @if ($headline)
@@ -197,7 +201,7 @@
 
       <footer class="mt-10 border-t border-gray-200 pt-4 text-xs text-gray-500">
         {{ __('Online version:') }}
-        <a href="{{ lroute('cv') }}" class="font-medium text-primary-700 hover:underline">{{ $bareUrl(lroute('cv')) }}</a>
+        <a href="{{ $publicCvUrl }}" class="font-medium text-primary-700 hover:underline">{{ $bareUrl($publicCvUrl) }}</a>
       </footer>
     </main>
   </div>
