@@ -15,7 +15,7 @@ class PortfolioSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach ($this->experiences() as $order => $experience) {
+        foreach (self::experiences() as $order => $experience) {
             Experience::query()->firstOrCreate(
                 ['company' => $experience['company']],
                 $experience + ['sort_order' => $order + 1]
@@ -36,15 +36,16 @@ class PortfolioSeeder extends Seeder
         }
     }
 
-    private function experiences(): array
+    /** Work history, kept in line with LinkedIn. Also used by the 2026_12_12 data migration. */
+    public static function experiences(): array
     {
         return [
             [
                 'company' => 'Altruan GmbH',
                 'url' => 'https://altruan.de',
-                'period' => 'Present',
+                'period' => 'Nov 2023 - Present',
                 'is_current' => true,
-                'role' => ['en' => 'Software Engineer', 'de' => 'Softwareentwickler'],
+                'role' => ['en' => 'Full-stack Developer', 'de' => 'Full-Stack-Entwickler'],
                 'focus' => [
                     'en' => [
                         ['icon' => 'fas fa-brain', 'title' => 'AI features', 'text' => 'LLM-powered features shipped in production Laravel apps.'],
@@ -59,61 +60,63 @@ class PortfolioSeeder extends Seeder
                 ],
                 'highlights' => [
                     'en' => [
-                        'Developing and maintaining scalable web applications using Laravel and PHP.',
+                        'Building Laravel applications that simplify Shopify integration and make e-commerce management seamless.',
+                        'Developing Shopify Checkout UI Extensions, Admin Extensions, Liquid theme integrations and custom Shopify apps that automate workflows.',
                         'Building LLM-powered product features: API integration, prompt design, queued background processing, and keeping cost and latency under control.',
-                        'Building custom Shopify solutions and RESTful APIs.',
                         'Speeding up delivery with AI coding assistants (Claude Code, Copilot) and agentic development workflows.',
-                        'Collaborating with cross-functional teams to deliver high-quality software.',
+                        'Working remotely in a cross-functional team based in Germany.',
                     ],
                     'de' => [
-                        'Entwicklung und Wartung skalierbarer Webanwendungen mit Laravel und PHP.',
+                        'Entwicklung von Laravel-Anwendungen, die die Shopify-Integration vereinfachen und das E-Commerce-Management erleichtern.',
+                        'Entwicklung von Shopify Checkout UI Extensions, Admin Extensions, Liquid-Theme-Integrationen und individuellen Shopify-Apps zur Automatisierung von Abläufen.',
                         'Entwicklung LLM-gestützter Produktfeatures: API-Integration, Prompt-Design, Hintergrundverarbeitung über Queues sowie Kontrolle von Kosten und Latenz.',
-                        'Entwicklung individueller Shopify-Lösungen und RESTful APIs.',
                         'Schnellere Umsetzung mit KI-Coding-Assistenten (Claude Code, Copilot) und agentischen Entwicklungs-Workflows.',
-                        'Zusammenarbeit mit funktionsübergreifenden Teams für hochwertige Software.',
+                        'Remote-Arbeit in einem funktionsübergreifenden Team in Deutschland.',
                     ],
                 ],
-                'tags' => ['Laravel', 'PHP', 'LLM APIs', 'Shopify', 'REST APIs', 'Claude Code'],
+                'tags' => ['Laravel', 'PHP', 'Shopify', 'Checkout UI Extensions', 'Liquid', 'LLM APIs', 'Claude Code'],
             ],
             [
                 'company' => 'technoPLUS IT',
                 'url' => 'https://technoplusit.com.au',
-                'period' => '2020 - 2025',
+                'period' => 'Mar 2018 - Nov 2023',
                 'is_current' => false,
-                'role' => ['en' => 'Full Stack Developer', 'de' => 'Full-Stack-Entwickler'],
+                'role' => ['en' => 'Senior Software Engineer', 'de' => 'Senior Softwareentwickler'],
                 'highlights' => [
                     'en' => [
-                        'Built responsive web applications from concept to deployment.',
-                        'Implemented frontend interfaces with modern CSS and JavaScript.',
-                        'Developed robust backend systems with the Laravel framework.',
+                        'Developed scalable, high-performance web applications with Laravel, MySQL and modern web technologies.',
+                        'Built university management and learning management systems (LMS) for academic operations and online education.',
+                        'Built quality monitoring systems that streamline processes and compliance.',
+                        'Delivered tailored Laravel applications for clients, from concept to deployment.',
                     ],
                     'de' => [
-                        'Entwicklung responsiver Webanwendungen vom Konzept bis zum Deployment.',
-                        'Umsetzung von Frontend-Oberflächen mit modernem CSS und JavaScript.',
-                        'Entwicklung robuster Backend-Systeme mit dem Laravel-Framework.',
+                        'Entwicklung skalierbarer, leistungsstarker Webanwendungen mit Laravel, MySQL und modernen Webtechnologien.',
+                        'Entwicklung von Hochschulverwaltungs- und Lernmanagementsystemen (LMS) für akademische Abläufe und Online-Lehre.',
+                        'Entwicklung von Qualitätsüberwachungssystemen für effiziente Prozesse und Compliance.',
+                        'Umsetzung individueller Laravel-Anwendungen für Kunden, vom Konzept bis zum Deployment.',
                     ],
                 ],
-                'tags' => ['Laravel', 'PHP', 'JavaScript', 'CSS', 'Responsive Design'],
+                'tags' => ['Laravel', 'PHP', 'MySQL', 'Vue.js', 'Livewire', 'Tailwind CSS', 'Redis', 'Docker'],
             ],
             [
                 'company' => 'Creativeitem',
                 'url' => 'https://www.creativeitem.com',
-                'period' => '2018 - 2020',
+                'period' => 'Oct 2017 - Mar 2018',
                 'is_current' => false,
-                'role' => ['en' => 'Junior Developer', 'de' => 'Junior-Entwickler'],
+                'role' => ['en' => 'Junior Software Engineer', 'de' => 'Junior Softwareentwickler'],
                 'highlights' => [
                     'en' => [
-                        'Started my professional journey working on PHP-based projects.',
-                        'Gained expertise in database design, API development, and modern web development practices.',
-                        'Contributed to building high-quality web applications and digital products.',
+                        'Developed CodeIgniter-based web applications.',
+                        'Contributed to the Ekattor School Management System, a product for educational institutions.',
+                        'Worked on Android app development to bring products to mobile.',
                     ],
                     'de' => [
-                        'Beginn meiner beruflichen Laufbahn mit PHP-basierten Projekten.',
-                        'Erfahrung in Datenbankdesign, API-Entwicklung und modernen Webentwicklungspraktiken gesammelt.',
-                        'Mitarbeit an hochwertigen Webanwendungen und digitalen Produkten.',
+                        'Entwicklung von Webanwendungen auf Basis von CodeIgniter.',
+                        'Mitarbeit am Ekattor School Management System, einem Produkt für Bildungseinrichtungen.',
+                        'Mitarbeit an der Android-App-Entwicklung, um Produkte mobil verfügbar zu machen.',
                     ],
                 ],
-                'tags' => ['PHP', 'MySQL', 'API Development'],
+                'tags' => ['CodeIgniter', 'PHP', 'MySQL', 'Java', 'Android', 'REST APIs'],
             ],
         ];
     }

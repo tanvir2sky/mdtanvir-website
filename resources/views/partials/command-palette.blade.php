@@ -22,6 +22,7 @@
       ['group' => 'action', 'id' => 'toggle-theme', 'title' => __('Toggle dark mode'), 'icon' => 'fas fa-circle-half-stroke', 'action' => 'theme', 'keywords' => 'light dark theme'],
       ['group' => 'action', 'id' => 'switch-language', 'title' => $otherLocale === 'de' ? 'Auf Deutsch lesen' : 'Read in English', 'icon' => 'fas fa-language', 'url' => locale_switch_url($otherLocale), 'keywords' => 'language deutsch english sprache'],
       \App\Models\SiteSetting::bookingAvailable() ? ['group' => 'action', 'id' => 'book-call', 'title' => __('Book a call'), 'icon' => 'fas fa-calendar-check', 'url' => lroute('book.index'), 'keywords' => 'meeting schedule call termin'] : null,
+      ['group' => 'action', 'id' => 'open-cv', 'title' => __('Open CV'), 'icon' => 'fas fa-id-card', 'url' => lroute('cv'), 'keywords' => 'resume lebenslauf cv'],
       $cvUrl ? ['group' => 'action', 'id' => 'download-cv', 'title' => __('Download CV'), 'icon' => 'fas fa-file-arrow-down', 'url' => $cvUrl, 'keywords' => 'resume lebenslauf'] : null,
       ['group' => 'action', 'id' => 'linkedin', 'title' => 'LinkedIn', 'icon' => 'fab fa-linkedin', 'url' => config('portfolio.linkedin'), 'external' => true, 'keywords' => 'social connect'],
       ['group' => 'action', 'id' => 'github', 'title' => 'GitHub', 'icon' => 'fab fa-github', 'url' => config('portfolio.github'), 'external' => true, 'keywords' => 'code repositories'],

@@ -35,7 +35,7 @@ class HomeAndFeedTest extends TestCase
             ->assertSee('project-brief', false)
             ->assertSee('Previously')
             ->assertSee('Altruan GmbH')
-            ->assertSee('2020 - 2025')
+            ->assertSee('Mar 2018 - Nov 2023')
             ->assertSee('Scaling Laravel queues')
             ->assertSee('3 min read');
     }

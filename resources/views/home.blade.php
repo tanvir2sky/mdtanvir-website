@@ -84,6 +84,12 @@
                 >
                   <i class="fab fa-github mr-2 text-primary-600 dark:text-primary-400"></i>GitHub
                 </a>
+                <a
+                  href="{{ lroute('cv') }}"
+                  class="px-6 sm:px-8 py-3 rounded-xl font-semibold border border-gray-300 dark:border-gray-700 bg-white/80 dark:bg-gray-900/80 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
+                >
+                  <i class="fas fa-id-card mr-2 text-primary-600 dark:text-primary-400"></i>{{ __('View CV') }}
+                </a>
                 @if ($cvUrl)
                   <a
                     href="{{ $cvUrl }}"
@@ -97,7 +103,7 @@
 
               <div class="mt-10 grid sm:grid-cols-3 gap-4 max-w-2xl">
                 @foreach ([
-                  ['8+', __('Years in web development')],
+                  ['9+', __('Years in web development')],
                   ['3', __('Core specialization areas')],
                   [__('Global'), __('Cross-functional collaboration')],
                 ] as [$value, $label])
