@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
   @php
-    $trackingSettings = \Illuminate\Support\Facades\Schema::hasTable('site_settings')
-      ? \App\Models\SiteSetting::query()->first()
-      : null;
+    $trackingSettings = \App\Models\SiteSetting::cached();
     $gtmEnabled = $trackingSettings?->enable_gtm && filled($trackingSettings?->gtm_id);
     $gaEnabled = $trackingSettings?->enable_ga && filled($trackingSettings?->ga_measurement_id);
     $clarityEnabled = $trackingSettings?->enable_clarity && filled($trackingSettings?->clarity_project_id);

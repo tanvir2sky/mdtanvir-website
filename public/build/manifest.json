@@ -16,7 +16,7 @@
     "src": "node_modules/@fortawesome/fontawesome-free/webfonts/fa-v4compatibility.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-B91mgw1V.css",
+    "file": "assets/app-CuhnQ_sU.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -25,9 +25,21 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-Ck8L-KQD.js",
+    "file": "assets/app-CYfN9V3v.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/code-blocks.js"
+    ]
+  },
+  "resources/js/code-blocks.js": {
+    "file": "assets/code-blocks-DpyhU12D.js",
+    "name": "code-blocks",
+    "src": "resources/js/code-blocks.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
   }
 }

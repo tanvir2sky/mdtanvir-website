@@ -331,6 +331,162 @@ button:focus {
   padding: 0;
 }
 
+/* Code block frame added by resources/js/code-blocks.js */
+.article-content .code-block {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 1rem;
+  background: var(--article-code-bg);
+  overflow: hidden;
+  box-shadow: 0 20px 40px -24px rgb(2 132 199 / 0.35);
+}
+
+.article-content .code-block pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.article-content .code-block pre:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: -2px;
+}
+
+.code-block__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.6rem 0.45rem 1.5rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.03);
+}
+
+.code-block__lang {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.code-block__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.code-block__copy:hover,
+.code-block__copy:focus-visible {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.code-block__copy.is-done {
+  color: #86efac;
+}
+
+/* Syntax colours (highlight.js classes), tuned for the dark code background */
+.article-content .hljs-comment,
+.article-content .hljs-quote {
+  color: #64748b;
+  font-style: italic;
+}
+
+.article-content .hljs-keyword,
+.article-content .hljs-selector-tag,
+.article-content .hljs-doctag {
+  color: #c4b5fd;
+}
+
+.article-content .hljs-string,
+.article-content .hljs-regexp,
+.article-content .hljs-addition,
+.article-content .hljs-template-string {
+  color: #86efac;
+}
+
+.article-content .hljs-number,
+.article-content .hljs-literal,
+.article-content .hljs-symbol,
+.article-content .hljs-bullet {
+  color: #fdba74;
+}
+
+.article-content .hljs-title,
+.article-content .hljs-title.function_,
+.article-content .hljs-section {
+  color: #7dd3fc;
+}
+
+.article-content .hljs-title.class_,
+.article-content .hljs-type,
+.article-content .hljs-built_in {
+  color: #fcd34d;
+}
+
+.article-content .hljs-variable,
+.article-content .hljs-template-variable,
+.article-content .hljs-attr,
+.article-content .hljs-params {
+  color: #93c5fd;
+}
+
+.article-content .hljs-tag,
+.article-content .hljs-name,
+.article-content .hljs-meta,
+.article-content .hljs-selector-class,
+.article-content .hljs-selector-id {
+  color: #f9a8d4;
+}
+
+.article-content .hljs-attribute,
+.article-content .hljs-property {
+  color: #67e8f9;
+}
+
+.article-content .hljs-deletion {
+  color: #fca5a5;
+}
+
+.article-content .hljs-emphasis {
+  font-style: italic;
+}
+
+.article-content .hljs-strong {
+  font-weight: 700;
+}
+
+/* "#" links next to headings (added by App\Support\HtmlToc) */
+.article-content .heading-anchor {
+  margin-left: 0.4em;
+  color: var(--article-muted);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.article-content h2:hover .heading-anchor,
+.article-content h3:hover .heading-anchor,
+.article-content .heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .article-content .heading-anchor {
+    opacity: 0.4;
+  }
+}
+
 .article-content img,
 .article-content video,
 .article-content iframe {

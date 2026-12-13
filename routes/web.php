@@ -105,6 +105,7 @@ Route::prefix('admin')
     ->middleware(['auth', 'admin.email'])
     ->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
+        Route::get('posts/{post}/preview', [PostController::class, 'preview'])->name('posts.preview');
         Route::resource('posts', PostController::class);
 
         Route::resource('experiences', ExperienceController::class)->except('show');

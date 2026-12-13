@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
 class SiteSetting extends Model
@@ -27,6 +29,29 @@ class SiteSetting extends Model
             'enable_clarity' => 'boolean',
             'booking_enabled' => 'boolean',
         ];
+    }
+
+    private const CACHE_KEY = 'site-settings';
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget(self::CACHE_KEY));
+        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+    }
+
+    /**
+     * The settings row for the public layout, cached so a page view doesn't query the database for it.
+     * Null when the table or row doesn't exist yet.
+     */
+    public static function cached(): ?self
+    {
+        try {
+            $attributes = Cache::remember(self::CACHE_KEY, now()->addDay(), fn () => static::query()->first()?->getAttributes() ?? []);
+        } catch (QueryException) {
+            return null;
+        }
+
+        return $attributes === [] ? null : (new static)->newFromBuilder($attributes);
     }
 
     /** The single settings row (created on first use). */

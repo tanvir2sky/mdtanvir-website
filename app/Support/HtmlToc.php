@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 class HtmlToc
 {
     /**
-     * Adds ids to every h2/h3 in the HTML and returns a table of contents built from them.
+     * Adds ids and "#" anchor links to every h2/h3 in the HTML and returns a table of contents built from them.
      *
      * @return array{html: string, toc: array<int, array{id: string, text: string, level: int}>}
      */
@@ -43,7 +43,10 @@ class HtmlToc
                 $used[$id] = true;
                 $toc[] = ['id' => $id, 'text' => $text, 'level' => $level];
 
-                return "<h{$level}{$attributes}>{$inner}</h{$level}>";
+                // Linkable section: a "#" anchor that shows on hover, for sharing a specific section.
+                $anchor = '<a href="#'.e($id).'" class="heading-anchor" aria-label="'.e(__('Link to section: :title', ['title' => $text])).'">#</a>';
+
+                return "<h{$level}{$attributes}>{$inner}{$anchor}</h{$level}>";
             },
             $html
         );

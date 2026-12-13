@@ -8,15 +8,37 @@
   $localUrl = lroute('blog.show', $post->slug);
   $foreign = app()->getLocale() !== 'en';
   $description = $post->meta_description ?: $post->summary(155);
+  $preview = $preview ?? false;
+  $modifiedAt = $post->modifiedAt();
+  $seriesParts = $seriesParts ?? collect();
+  $seriesIndex = $seriesParts->search(fn ($part) => $part->id === $post->id);
 @endphp
 
-@section('title', ($post->meta_title ?: $post->title) . ' | MD Tanvir Hossain')
+@section('title', $post->documentTitle())
 @section('meta_description', $description)
 @section('meta_keywords', collect([$post->category])->merge($post->tags ?? [])->filter()->push('MD Tanvir Hossain')->implode(', '))
 @section('meta_type', 'article')
 @section('meta_url', $postUrl)
 @section('meta_image', $post->featured_image ? url($post->imageUrl()) : '')
+@section('meta_image_alt', $post->featured_image ? $post->imageAlt() : '')
+@section('meta_image_width', (string) ($post->imageWidth() ?? ''))
+@section('meta_image_height', (string) ($post->imageHeight() ?? ''))
 @section('article_published_time', $post->published_at?->toIso8601String() ?? '')
+@if ($preview)
+  @section('robots', 'noindex, nofollow')
+@endif
+
+@push('head_meta')
+  @if ($modifiedAt)
+    <meta property="article:modified_time" content="{{ $modifiedAt->toIso8601String() }}" />
+  @endif
+  @if ($post->category)
+    <meta property="article:section" content="{{ $post->category }}" />
+  @endif
+  @foreach ($post->tags ?? [] as $articleTag)
+    <meta property="article:tag" content="{{ $articleTag }}" />
+  @endforeach
+@endpush
 
 @push('structured_data')
   @php
@@ -24,27 +46,52 @@
     $articleSchema = [
       '@context' => 'https://schema.org',
       '@type' => 'BlogPosting',
+      '@id' => $postUrl.'#article',
       'headline' => $post->meta_title ?: $post->title,
       'description' => $description,
       'url' => $postUrl,
+      'inLanguage' => 'en',
       'datePublished' => $post->published_at?->toIso8601String(),
-      'dateModified' => $post->updated_at?->toIso8601String(),
+      'dateModified' => $modifiedAt?->toIso8601String(),
       'wordCount' => str_word_count(strip_tags((string) $post->content)),
+      'timeRequired' => 'PT'.$post->readingTime().'M',
       'articleSection' => $post->category,
       'keywords' => $post->tags ? implode(', ', $post->tags) : null,
-      'author' => ['@type' => 'Person', 'name' => 'MD Tanvir Hossain', 'url' => $siteUrl],
-      'publisher' => ['@type' => 'Person', 'name' => 'MD Tanvir Hossain', 'url' => $siteUrl],
+      // The Person entity is defined once in partials/seo-meta.
+      'author' => ['@type' => 'Person', '@id' => $siteUrl.'/#person', 'name' => 'MD Tanvir Hossain', 'url' => $siteUrl],
+      'publisher' => ['@id' => $siteUrl.'/#person'],
+      'isPartOf' => ['@id' => $siteUrl.'/#website'],
       'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $postUrl],
     ];
 
     if ($post->featured_image) {
-      $articleSchema['image'] = [url($post->imageUrl())];
+      $articleSchema['image'] = array_filter([
+        '@type' => 'ImageObject',
+        'url' => url($post->imageUrl()),
+        'width' => $post->imageWidth(),
+        'height' => $post->imageHeight(),
+        'caption' => $post->imageAlt(),
+      ]);
     }
 
     $articleSchema = array_filter($articleSchema, fn ($value) => $value !== null);
+
+    $breadcrumbs = array_values(array_filter([
+      ['name' => 'Blog', 'item' => lroute('blog.index', [], 'en')],
+      $post->category ? ['name' => $post->category, 'item' => lroute('blog.index', ['category' => $post->category], 'en')] : null,
+      ['name' => $post->title, 'item' => $postUrl],
+    ]));
+    $breadcrumbSchema = [
+      '@context' => 'https://schema.org',
+      '@type' => 'BreadcrumbList',
+      'itemListElement' => collect($breadcrumbs)->map(fn ($crumb, $i) => ['@type' => 'ListItem', 'position' => $i + 1] + $crumb)->all(),
+    ];
   @endphp
   <script type="application/ld+json">
-  {!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}
+  {!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_THROW_ON_ERROR) !!}
+  </script>
+  <script type="application/ld+json">
+  {!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_THROW_ON_ERROR) !!}
   </script>
 @endpush
 
@@ -57,6 +104,19 @@
   </div>
 
   <main id="main-content" class="relative z-10 px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+    @if ($preview)
+      <div role="status" class="mx-auto mb-8 flex max-w-4xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+        <span><i class="fas fa-eye mr-2"></i><strong>Preview</strong> ·
+          @switch($post->status())
+            @case('scheduled') Scheduled for {{ $post->published_at->format('M d, Y H:i') }} UTC @break
+            @case('draft') Draft, not published @break
+            @default Live
+          @endswitch
+        </span>
+        <a href="{{ route('admin.posts.edit', $post) }}" class="font-semibold underline">Edit post</a>
+      </div>
+    @endif
+
     {{-- Header --}}
     <header class="mx-auto mb-10 max-w-4xl text-center">
       <nav aria-label="{{ __('Breadcrumb') }}" class="mb-8 flex items-center justify-center gap-2 text-sm text-gray-500">
@@ -99,6 +159,11 @@
         <span class="flex items-center gap-2"><i class="far fa-calendar"></i>
           <time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->translatedFormat('F d, Y') }}</time>
         </span>
+        @if ($post->showUpdatedDate())
+          <span class="flex items-center gap-2"><i class="fas fa-rotate"></i>
+            {{ __('Updated') }} <time datetime="{{ $post->lastUpdatedAt()->toDateString() }}">{{ $post->lastUpdatedAt()->translatedFormat('F d, Y') }}</time>
+          </span>
+        @endif
         <span class="flex items-center gap-2"><i class="far fa-clock"></i>{{ __(':minutes min read', ['minutes' => $post->readingTime()]) }}</span>
         @if ($post->views_count > 0)
           <span class="flex items-center gap-2"><i class="far fa-eye"></i>{{ trans_choice(':count view|:count views', $post->views_count, ['count' => $post->formattedViews()]) }}</span>
@@ -107,8 +172,9 @@
     </header>
 
     {{-- Cover --}}
-    <div class="group mx-auto mb-14 aspect-[21/9] max-w-6xl overflow-hidden rounded-[2rem] border border-gray-200/80 dark:border-white/10 shadow-2xl shadow-primary-900/10">
-      @include('blog.partials.cover', ['post' => $post, 'size' => 'lg'])
+    {{-- 16:9 like the images themselves, so nothing is cropped. --}}
+    <div class="group mx-auto mb-14 aspect-[16/9] max-w-5xl overflow-hidden rounded-[2rem] border border-gray-200/80 dark:border-white/10 shadow-2xl shadow-primary-900/10">
+      @include('blog.partials.cover', ['post' => $post, 'size' => 'lg', 'priority' => true, 'sizes' => '(min-width: 1024px) 1024px, 100vw'])
     </div>
 
     <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12">
@@ -163,6 +229,42 @@
 
       {{-- Article --}}
       <div class="min-w-0 lg:col-span-8">
+        @if ($seriesParts->count() > 1 && $seriesIndex !== false)
+          <nav aria-label="{{ __('Series') }}" class="mb-10 rounded-3xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] p-6 backdrop-blur-sm">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+              {{ __('Part :current of :total in the series', ['current' => $seriesIndex + 1, 'total' => $seriesParts->count()]) }}
+            </p>
+            <p class="mt-1 text-lg font-bold text-gray-900 dark:text-white" @if ($foreign) lang="en" @endif>{{ $post->series }}</p>
+            <ol class="mt-4 space-y-1.5 text-sm" @if ($foreign) lang="en" @endif>
+              @foreach ($seriesParts as $i => $part)
+                <li class="flex gap-3">
+                  <span class="w-5 shrink-0 font-mono text-gray-400">{{ $i + 1 }}.</span>
+                  @if ($part->id === $post->id)
+                    <span aria-current="page" class="font-semibold text-gray-900 dark:text-white">{{ $part->title }}</span>
+                  @else
+                    <a href="{{ lroute('blog.show', $part->slug) }}" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:underline">{{ $part->title }}</a>
+                  @endif
+                </li>
+              @endforeach
+            </ol>
+          </nav>
+        @endif
+
+        @if (count($rendered['toc']) > 1)
+          {{-- Table of contents for small screens; the sidebar version shows on large ones. --}}
+          <details class="group/toc mb-10 rounded-2xl border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] lg:hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm font-semibold text-gray-900 dark:text-white [&::-webkit-details-marker]:hidden">
+              <span><i class="fas fa-list-ul mr-2 text-gray-400"></i>{{ __('On this page') }}</span>
+              <i class="fas fa-chevron-down text-xs text-gray-400 transition-transform group-open/toc:rotate-180"></i>
+            </summary>
+            <ol class="space-y-1 border-t border-gray-200/80 dark:border-white/10 px-5 py-4 text-sm" @if ($foreign) lang="en" @endif>
+              @foreach ($rendered['toc'] as $item)
+                <li><a href="#{{ $item['id'] }}" class="block py-1 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white {{ $item['level'] === 3 ? 'pl-4' : '' }}">{{ $item['text'] }}</a></li>
+              @endforeach
+            </ol>
+          </details>
+        @endif
+
         <article class="article-content" @if ($foreign) lang="en" @endif>
           {!! $rendered['html'] !!}
         </article>

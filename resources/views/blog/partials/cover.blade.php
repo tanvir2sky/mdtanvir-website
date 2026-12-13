@@ -2,13 +2,20 @@
 @php
   $style = $post->categoryStyle();
   $size = $size ?? 'md';
+  // The page's main image (article cover, featured hero) loads first; everything else lazily.
+  $priority = $priority ?? false;
+  $sizes = $sizes ?? '(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw';
+  $srcset = $post->imageSrcset();
 @endphp
 
 @if ($post->imageUrl())
   <img
     src="{{ $post->imageUrl() }}"
-    alt="{{ $post->title }}"
-    loading="lazy"
+    @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif
+    @if ($post->imageWidth() && $post->imageHeight()) width="{{ $post->imageWidth() }}" height="{{ $post->imageHeight() }}" @endif
+    alt="{{ $post->imageAlt() }}"
+    @if ($priority) loading="eager" fetchpriority="high" @else loading="lazy" @endif
+    decoding="async"
     class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
   />
 @else
