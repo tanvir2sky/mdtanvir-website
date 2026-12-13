@@ -93,6 +93,36 @@ class Post extends Model
         return trim(preg_replace('/\s*(<[^>]+>)\s*/u', '$1', $collapsed));
     }
 
+    /**
+     * Turns links to blog posts that aren't live yet (scheduled, draft or missing) into plain text.
+     * Links to scheduled posts can then be added ahead of time: each one starts working when its post goes live.
+     */
+    public static function withoutLinksToUnpublishedPosts(?string $html): string
+    {
+        $html = (string) $html;
+        $host = preg_quote((string) parse_url((string) config('app.url'), PHP_URL_HOST), '#');
+        $pattern = '#<a\b[^>]*\bhref=(["\'])(?:https?://(?:www\.)?'.$host.')?(?:/[a-z]{2})?/blog/([a-z0-9-]+)/?(?:[?\#][^"\']*)?\1[^>]*>(.*?)</a>#is';
+
+        if (! preg_match_all($pattern, $html, $matches)) {
+            return $html;
+        }
+
+        $slugs = array_unique($matches[2]);
+        $live = static::query()->published()->whereIn('slug', $slugs)->pluck('slug')->all();
+        $redirectedToLive = PostRedirect::query()
+            ->whereIn('old_slug', array_diff($slugs, $live))
+            ->whereHas('post', fn (Builder $query) => $query->published())
+            ->pluck('old_slug')
+            ->all();
+        $linkable = array_flip([...$live, ...$redirectedToLive]);
+
+        return preg_replace_callback(
+            $pattern,
+            fn (array $link) => isset($linkable[$link[2]]) ? $link[0] : $link[3],
+            $html
+        ) ?? $html;
+    }
+
     /** When the content last changed in a way readers would notice, or null if never after publishing. */
     public function lastUpdatedAt(): ?Carbon
     {
@@ -263,6 +293,6 @@ class Post extends Model
      */
     public function contentWithToc(): array
     {
-        return $this->renderedContent ??= HtmlToc::build((string) $this->content);
+        return $this->renderedContent ??= HtmlToc::build(static::withoutLinksToUnpublishedPosts($this->content));
     }
 }

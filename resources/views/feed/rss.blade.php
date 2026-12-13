@@ -13,7 +13,7 @@
       @php
         // Feed readers need absolute URLs for images and links inside the article.
         $siteUrl = rtrim(config('app.url'), '/');
-        $html = preg_replace('/\b(src|href)="\/(?!\/)/i', '$1="'.$siteUrl.'/', (string) $post->content);
+        $html = preg_replace('/\b(src|href)="\/(?!\/)/i', '$1="'.$siteUrl.'/', \App\Models\Post::withoutLinksToUnpublishedPosts($post->content));
         if ($post->imageUrl()) {
           $html = '<p><img src="'.e(url($post->imageUrl())).'" alt="'.e($post->imageAlt()).'" /></p>'.$html;
         }

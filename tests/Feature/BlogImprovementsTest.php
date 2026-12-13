@@ -150,6 +150,39 @@ class BlogImprovementsTest extends TestCase
         $this->assertTrue($post->fresh()->showUpdatedDate());
     }
 
+    public function test_links_to_posts_that_are_not_live_show_as_plain_text(): void
+    {
+        $this->makePost(['slug' => 'live-post']);
+        $scheduled = $this->makePost(['slug' => 'scheduled-post', 'published_at' => now()->addDays(3)]);
+        $this->makePost(['slug' => 'draft-post', 'is_published' => false]);
+        $renamed = $this->makePost(['slug' => 'renamed-post']);
+        $renamed->redirects()->create(['old_slug' => 'old-name']);
+
+        $post = $this->makePost(['content' => '<p>'
+            .'<a href="/blog/live-post">live</a> '
+            .'<a href="/de/blog/scheduled-post#setup">scheduled</a> '
+            .'<a href="'.url('/blog/draft-post').'">draft</a> '
+            .'<a href="/blog/missing-post">missing</a> '
+            .'<a href="/blog/old-name">renamed</a> '
+            .'<a href="https://laravel.com/blog/scheduled-post">external</a>'
+            .'</p>']);
+
+        $html = $this->get(route('blog.show', $post->slug))->assertOk()->getContent();
+        $this->assertStringContainsString('<a href="/blog/live-post">live</a>', $html);
+        $this->assertStringContainsString('<a href="/blog/old-name">renamed</a>', $html);
+        $this->assertStringContainsString('<a href="https://laravel.com/blog/scheduled-post">external</a>', $html);
+        foreach (['scheduled-post#setup', 'draft-post"', 'missing-post'] as $hidden) {
+            $this->assertStringNotContainsString($hidden, $html);
+        }
+        $this->assertStringContainsString(' scheduled ', $html);
+        $this->assertStringNotContainsString('/blog/draft-post', $this->get(route('feed'))->getContent());
+
+        // The link starts working once its post goes live; the stored content never changes.
+        $scheduled->update(['published_at' => now()->subMinute()]);
+        $this->assertStringContainsString('<a href="/de/blog/scheduled-post#setup">scheduled</a>', $this->get(route('blog.show', $post->slug))->getContent());
+        $this->assertStringContainsString('/blog/draft-post', $post->fresh()->content);
+    }
+
     public function test_changing_the_slug_redirects_the_old_url(): void
     {
         $admin = $this->admin();
@@ -330,6 +363,7 @@ class BlogImprovementsTest extends TestCase
 
     public function test_rss_has_full_content_categories_and_image(): void
     {
+        $this->makePost(['slug' => 'other']);
         $this->makePost([
             'slug' => 'feed-post', 'title' => 'Feed post', 'category' => 'AI', 'tags' => ['rag'],
             'content' => '<p>Body with <a href="/blog/other">a link</a> and ]]> inside</p>',
