@@ -7,14 +7,17 @@
     <a href="{{ route('admin.posts.index') }}" class="text-sm font-semibold text-primary-600 dark:text-primary-400">
       <i class="fas fa-arrow-left mr-2"></i>Back to posts
     </a>
-    <a href="{{ route('admin.posts.edit', $post) }}" class="px-4 py-2 rounded-lg bg-primary-600 text-white font-semibold">Edit</a>
+    <div class="flex items-center gap-2">
+      <a href="{{ route('admin.posts.preview', $post) }}" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 font-semibold">Preview as visitor</a>
+      <a href="{{ route('admin.posts.edit', $post) }}" class="px-4 py-2 rounded-lg bg-primary-600 text-white font-semibold">Edit</a>
+    </div>
   </div>
 
   <article class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 sm:p-8">
     <h1 class="text-3xl font-black mb-2">{{ $post->title }}</h1>
     <p class="text-sm text-gray-500 mb-6">
       Slug: {{ $post->slug }} |
-      {{ $post->is_published ? 'Published' : 'Draft' }}
+      {{ ['live' => 'Live', 'scheduled' => 'Scheduled', 'draft' => 'Draft'][$post->status()] }}
       @if ($post->published_at)
         | {{ $post->published_at->format('M d, Y H:i') }}
       @endif
@@ -31,7 +34,7 @@
     @endif
 
     @if ($post->featured_image)
-      <img src="{{ \Illuminate\Support\Facades\Storage::url($post->featured_image) }}" alt="{{ $post->title }}" class="w-full max-h-[420px] object-cover rounded-xl border border-gray-200 dark:border-gray-700 mb-8" />
+      <img src="{{ $post->imageUrl() }}" alt="{{ $post->imageAlt() }}" class="w-full max-h-[420px] object-cover rounded-xl border border-gray-200 dark:border-gray-700 mb-8" />
     @endif
 
     <div class="article-content">

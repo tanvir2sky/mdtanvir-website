@@ -1,9 +1,14 @@
-// Blog article page: reading progress bar, table-of-contents highlighting, copy link.
+// Blog article page: code blocks, reading progress bar, table-of-contents highlighting, copy link.
 import { t } from "./i18n";
 
 const article = document.querySelector(".article-content");
 
 if (article) {
+  // Code highlighting is a separate chunk, fetched only when the article has code.
+  if (article.querySelector("pre")) {
+    import("./code-blocks").then(({ enhanceCodeBlocks }) => enhanceCodeBlocks(article));
+  }
+
   // Reading progress
   const progressBar = document.querySelector("[data-reading-progress]");
 

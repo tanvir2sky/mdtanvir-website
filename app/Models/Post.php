@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Support\HtmlToc;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -21,10 +23,15 @@ class Post extends Model
         'meta_title',
         'meta_description',
         'featured_image',
+        'image_alt',
+        'featured_image_meta',
+        'series',
+        'series_order',
         'is_published',
         'is_featured',
         'notify_subscribers',
         'published_at',
+        'content_updated_at',
     ];
 
     /** Cached result of contentWithToc(). */
@@ -38,7 +45,11 @@ class Post extends Model
             'is_featured' => 'boolean',
             'notify_subscribers' => 'boolean',
             'published_at' => 'datetime',
+            'content_updated_at' => 'datetime',
             'newsletter_sent_at' => 'datetime',
+            'digest_sent_at' => 'datetime',
+            'featured_image_meta' => 'array',
+            'series_order' => 'integer',
             'views_count' => 'integer',
         ];
     }
@@ -46,6 +57,61 @@ class Post extends Model
     public function reactions(): HasMany
     {
         return $this->hasMany(PostReaction::class);
+    }
+
+    /** Old slugs that 301-redirect to this post. */
+    public function redirects(): HasMany
+    {
+        return $this->hasMany(PostRedirect::class);
+    }
+
+    /** "live", "scheduled" or "draft". */
+    public function status(): string
+    {
+        return match (true) {
+            ! $this->is_published || $this->published_at === null => 'draft',
+            $this->published_at->isFuture() => 'scheduled',
+            default => 'live',
+        };
+    }
+
+    public function isLive(): bool
+    {
+        return $this->status() === 'live';
+    }
+
+    /** When the content last changed in a way readers would notice, or null if never after publishing. */
+    public function lastUpdatedAt(): ?Carbon
+    {
+        if (! $this->published_at || ! $this->content_updated_at) {
+            return null;
+        }
+
+        return $this->content_updated_at->greaterThan($this->published_at) ? $this->content_updated_at : null;
+    }
+
+    /** Show "Updated" only for real revisions, not typo fixes on publishing day. */
+    public function showUpdatedDate(): bool
+    {
+        $updated = $this->lastUpdatedAt();
+
+        return $updated !== null && $updated->greaterThan($this->published_at->copy()->addDays(7));
+    }
+
+    /** dateModified for structured data and the sitemap. */
+    public function modifiedAt(): ?Carbon
+    {
+        return $this->lastUpdatedAt() ?? $this->published_at;
+    }
+
+    public function scopeScheduled(Builder $query): void
+    {
+        $query->where('is_published', true)->where('published_at', '>', now());
+    }
+
+    public function scopeDraft(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->where('is_published', false)->orWhereNull('published_at'));
     }
 
     /** Reaction counts per type, e.g. ['like' => 3, 'fire' => 0, 'idea' => 1]. */
@@ -114,6 +180,67 @@ class Post extends Model
     public function imageUrl(): ?string
     {
         return $this->featured_image ? Storage::url($this->featured_image) : null;
+    }
+
+    /** Brand suffix for <title>, dropped when it would push the title past what Google shows. */
+    public const TITLE_SUFFIX = ' | MD Tanvir Hossain';
+
+    public const TITLE_LIMIT = 60;
+
+    /** The <title> of the article page. */
+    public function documentTitle(): string
+    {
+        $base = $this->meta_title ?: $this->title;
+        $full = $base.self::TITLE_SUFFIX;
+
+        return mb_strlen($full) <= self::TITLE_LIMIT ? $full : $base;
+    }
+
+    public function imageAlt(): string
+    {
+        return $this->image_alt ?: $this->title;
+    }
+
+    public function imageWidth(): ?int
+    {
+        return $this->featured_image_meta['width'] ?? null;
+    }
+
+    public function imageHeight(): ?int
+    {
+        return $this->featured_image_meta['height'] ?? null;
+    }
+
+    /** "url 800w, url 1600w" from the WebP variants, or null when there are none. */
+    public function imageSrcset(): ?string
+    {
+        $variants = $this->featured_image_meta['variants'] ?? [];
+
+        if ($variants === []) {
+            return null;
+        }
+
+        ksort($variants);
+
+        return collect($variants)
+            ->map(fn (string $path, int|string $width) => Storage::url($path)." {$width}w")
+            ->implode(', ');
+    }
+
+    /** Other published parts of this post's series, in reading order (including this one). */
+    public function seriesParts(): Collection
+    {
+        if (! $this->series) {
+            return new Collection;
+        }
+
+        return static::query()
+            ->published()
+            ->where('series', $this->series)
+            ->orderByRaw('series_order is null')
+            ->orderBy('series_order')
+            ->orderBy('published_at')
+            ->get(['id', 'title', 'slug', 'series', 'series_order', 'published_at']);
     }
 
     /**

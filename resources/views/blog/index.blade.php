@@ -1,8 +1,17 @@
 @extends('layouts.app')
 
-@section('title', ($category ? __(':category articles', ['category' => $category]) : ($tag ? '#'.$tag : __('Blog'))).' | MD Tanvir Hossain')
-@section('meta_description', __('Practical writing on Laravel, PHP, Shopify, AI/LLM integration, architecture and performance by MD Tanvir Hossain.'))
-@section('meta_url', lroute('blog.index'))
+@php
+  $seoAlternates = $seo['alternates'];
+  $categoryStyle = $category ? config("blog.categories.{$category}") : null;
+  $categoryDescription = $categoryStyle['description'] ?? null;
+@endphp
+
+@section('title', ($tag && ! $category ? '#'.$tag : $seo['title']).' | MD Tanvir Hossain')
+@section('meta_description', $seo['description'])
+@section('meta_url', $seo['canonical'])
+@if ($seo['robots'])
+  @section('robots', $seo['robots'])
+@endif
 
 @section('content')
   @include('partials.site-header')
@@ -17,12 +26,20 @@
         <div class="relative grid items-end gap-10 lg:grid-cols-12">
           <div class="lg:col-span-7">
             <p class="mb-3 text-sm font-semibold uppercase tracking-wider text-primary-700 dark:text-primary-300">{{ __('The Blog') }}</p>
-            <h1 class="mb-4 text-4xl font-black tracking-tight text-gray-900 dark:text-white md:text-6xl [&_span]:bg-gradient-to-r [&_span]:from-cyan-500 [&_span]:to-primary-600 dark:[&_span]:from-cyan-300 dark:[&_span]:to-primary-400 [&_span]:bg-clip-text [&_span]:text-transparent">
-              {!! __('Notes from the <span>engine room</span>') !!}
-            </h1>
-            <p class="max-w-xl text-lg text-gray-600 dark:text-gray-400">
-              {{ __('Practical writing on Laravel, Shopify, AI in production, architecture and performance: the things I learn shipping real products.') }}
-            </p>
+            @if ($categoryDescription)
+              <h1 class="mb-4 flex items-center gap-4 text-4xl font-black tracking-tight text-gray-900 dark:text-white md:text-6xl">
+                <span aria-hidden="true" class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-2xl text-white md:h-16 md:w-16 {{ $categoryStyle['cover'] }}"><i class="{{ $categoryStyle['icon'] }}"></i></span>
+                {{ __(':category articles', ['category' => $category]) }}
+              </h1>
+              <p class="max-w-xl text-lg text-gray-600 dark:text-gray-400">{{ __($categoryDescription) }}</p>
+            @else
+              <h1 class="mb-4 text-4xl font-black tracking-tight text-gray-900 dark:text-white md:text-6xl [&_span]:bg-gradient-to-r [&_span]:from-cyan-500 [&_span]:to-primary-600 dark:[&_span]:from-cyan-300 dark:[&_span]:to-primary-400 [&_span]:bg-clip-text [&_span]:text-transparent">
+                {!! __('Notes from the <span>engine room</span>') !!}
+              </h1>
+              <p class="max-w-xl text-lg text-gray-600 dark:text-gray-400">
+                {{ __('Practical writing on Laravel, Shopify, AI in production, architecture and performance: the things I learn shipping real products.') }}
+              </p>
+            @endif
           </div>
 
           <div class="lg:col-span-5">
@@ -114,8 +131,8 @@
       @if ($featured)
         @php $style = $featured->categoryStyle(); @endphp
         <article class="group relative mb-12 grid overflow-hidden rounded-[2rem] border border-gray-200/80 dark:border-white/10 bg-white/70 dark:bg-white/[0.03] backdrop-blur-sm transition-all duration-300 hover:shadow-2xl hover:shadow-primary-900/10 lg:grid-cols-2">
-          <div class="aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[420px]">
-            @include('blog.partials.cover', ['post' => $featured, 'size' => 'lg'])
+          <div class="aspect-[16/9] self-center overflow-hidden lg:m-4 lg:rounded-3xl">
+            @include('blog.partials.cover', ['post' => $featured, 'size' => 'lg', 'priority' => true, 'sizes' => '(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw'])
           </div>
           <div class="flex flex-col justify-center p-8 sm:p-12">
             <div class="mb-5 flex flex-wrap items-center gap-3 text-xs">
@@ -155,7 +172,7 @@
         </div>
 
         @if ($posts->hasPages())
-          <nav aria-label="{{ __('Pagination') }}" class="mt-12 flex items-center justify-between gap-4">
+          <nav aria-label="{{ __('Page navigation') }}" class="mt-12 flex items-center justify-between gap-4">
             @if ($posts->onFirstPage())
               <span class="rounded-full border border-gray-200 dark:border-white/10 px-5 py-2.5 text-sm font-semibold text-gray-400">
                 <i class="fas fa-arrow-left mr-2"></i>{{ __('Newer') }}

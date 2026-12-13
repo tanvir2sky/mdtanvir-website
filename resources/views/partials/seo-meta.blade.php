@@ -4,7 +4,8 @@
   $defaultDescription = __('MD Tanvir Hossain - Software Engineer specializing in Laravel, PHP, Shopify, AI/LLM integration, and modern web development');
   $currentLocale = \App\Support\Locale::current();
   // Blog articles are English-only, so they get no language alternates (their canonical is the English URL).
-  $alternates = request()->routeIs('blog.show', 'de.blog.show') ? [] : \App\Support\Locale::alternates();
+  // Pages can pass their own $seoAlternates (e.g. blog listings with a category in the query string).
+  $alternates = isset($seoAlternates) ? $seoAlternates : (request()->routeIs('blog.show', 'de.blog.show') ? [] : \App\Support\Locale::alternates());
   $defaultImage = asset('img/profile.jpg');
 
   $seoTitle = trim($__env->yieldContent('title')) ?: $defaultTitle;
@@ -12,6 +13,9 @@
   $seoImage = trim($__env->yieldContent('meta_image')) ?: $defaultImage;
   $seoType = trim($__env->yieldContent('meta_type')) ?: 'website';
   $seoUrl = trim($__env->yieldContent('meta_url')) ?: url()->current();
+  $seoImageAlt = trim($__env->yieldContent('meta_image_alt')) ?: 'MD Tanvir Hossain - '.__('Software Engineer');
+  $seoImageWidth = trim($__env->yieldContent('meta_image_width'));
+  $seoImageHeight = trim($__env->yieldContent('meta_image_height'));
 
   $seoImage = str_starts_with($seoImage, 'http') ? $seoImage : url($seoImage);
   $personId = $siteUrl . '/#person';
@@ -90,7 +94,11 @@
 <meta property="og:description" content="{{ $seoDescription }}" />
 <meta property="og:url" content="{{ $seoUrl }}" />
 <meta property="og:image" content="{{ $seoImage }}" />
-<meta property="og:image:alt" content="MD Tanvir Hossain - {{ __('Software Engineer') }}" />
+<meta property="og:image:alt" content="{{ $seoImageAlt }}" />
+@if ($seoImageWidth && $seoImageHeight)
+  <meta property="og:image:width" content="{{ $seoImageWidth }}" />
+  <meta property="og:image:height" content="{{ $seoImageHeight }}" />
+@endif
 @if ($seoType === 'article' && ($articlePublished = trim($__env->yieldContent('article_published_time'))))
   <meta property="article:published_time" content="{{ $articlePublished }}" />
   <meta property="article:author" content="MD Tanvir Hossain" />
@@ -100,7 +108,8 @@
 <meta name="twitter:title" content="{{ $seoTitle }}" />
 <meta name="twitter:description" content="{{ $seoDescription }}" />
 <meta name="twitter:image" content="{{ $seoImage }}" />
-<meta name="twitter:image:alt" content="MD Tanvir Hossain - {{ __('Software Engineer') }}" />
+<meta name="twitter:image:alt" content="{{ $seoImageAlt }}" />
+@stack('head_meta')
 
 <script type="application/ld+json">
 {!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) !!}

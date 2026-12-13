@@ -12,7 +12,7 @@ class FeedController extends Controller
         $posts = Post::query()
             ->published()
             ->latest('published_at')
-            ->take(20)
+            ->take(30)
             ->get();
 
         return response()
@@ -25,12 +25,18 @@ class FeedController extends Controller
         $posts = Post::query()
             ->published()
             ->latest('published_at')
-            ->get(['slug', 'updated_at']);
+            ->get(['slug', 'category', 'featured_image', 'published_at', 'content_updated_at']);
+
+        // Category landing pages, with the date of their newest post.
+        $categories = $posts
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->map(fn ($group) => $group->max(fn (Post $post) => $post->modifiedAt()));
 
         $projects = Project::query()->withPublishedCaseStudy()->ordered()->get(['id', 'slug', 'updated_at']);
 
         return response()
-            ->view('feed.sitemap', compact('posts', 'projects'))
+            ->view('feed.sitemap', compact('posts', 'categories', 'projects'))
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }
