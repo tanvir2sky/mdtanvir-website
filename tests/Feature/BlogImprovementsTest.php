@@ -129,6 +129,27 @@ class BlogImprovementsTest extends TestCase
         $this->assertSame(0, PostRedirect::count());
     }
 
+    public function test_link_only_edits_do_not_mark_a_post_as_updated(): void
+    {
+        $admin = $this->admin();
+        $post = $this->makePost(['content' => "<p>Run it in a queued job.</p>\n<p>Done.</p>"]);
+        $update = fn (string $content) => $this->actingAs($admin)->put(route('admin.posts.update', $post), [
+            'title' => $post->title, 'content' => $content, 'is_published' => '1',
+            'published_at' => $post->published_at->format('Y-m-d H:i'),
+        ])->assertSessionHasNoErrors();
+
+        // Adding a link, then changing its target and whitespace: same text for readers.
+        $update('<p>Run it in a <a href="/blog/queues">queued job</a>.</p><p>Done.</p>');
+        $update('<p>Run it in a <a href="/blog/jobs" target="_blank">queued job</a>.</p>  <p>Done.</p>');
+        $this->assertNull($post->fresh()->content_updated_at);
+        $this->assertStringContainsString('/blog/jobs', $post->fresh()->content);
+
+        // Changing the words does count.
+        $update('<p>Run it in a <a href="/blog/jobs">queued job</a> with retries.</p><p>Done.</p>');
+        $this->assertNotNull($post->fresh()->content_updated_at);
+        $this->assertTrue($post->fresh()->showUpdatedDate());
+    }
+
     public function test_changing_the_slug_redirects_the_old_url(): void
     {
         $admin = $this->admin();

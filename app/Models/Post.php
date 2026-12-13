@@ -80,6 +80,19 @@ class Post extends Model
         return $this->status() === 'live';
     }
 
+    /**
+     * The content as readers see it, ignoring links and whitespace. Adding, removing or
+     * retargeting a link keeps the same text, so it doesn't count as an update.
+     */
+    public static function readableContent(?string $html): string
+    {
+        $withoutLinks = preg_replace('/<\/?a\b[^>]*>/i', '', (string) $html);
+
+        $collapsed = preg_replace('/\s+/u', ' ', $withoutLinks);
+
+        return trim(preg_replace('/\s*(<[^>]+>)\s*/u', '$1', $collapsed));
+    }
+
     /** When the content last changed in a way readers would notice, or null if never after publishing. */
     public function lastUpdatedAt(): ?Carbon
     {

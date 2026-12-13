@@ -117,7 +117,11 @@ class PostController extends Controller
         $oldSlug = $post->slug;
         $post->fill($data);
 
-        if ($post->isDirty(['title', 'content'])) {
+        // Link-only edits (such as adding internal links) don't make a post "Updated".
+        $textChanged = $post->isDirty('content')
+            && Post::readableContent($post->getOriginal('content')) !== Post::readableContent($post->content);
+
+        if ($post->isDirty('title') || $textChanged) {
             $post->content_updated_at = now();
         }
 
